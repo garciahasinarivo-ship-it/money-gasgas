@@ -75,7 +75,23 @@ footer{text-align:center;color:#918da1;font-size:11px;padding:22px 5px}
  </section>
  <section id="profile" class="panel">
   <div class="section-title"><h2>Mon compte</h2></div>
-  <div class="card"><div class="row"><strong>Money Gasgas</strong><span class="pill" style="background:#f1eff9;color:#5140a8;border-color:#e4e0f2">V1 test</span></div><div class="item">Compte : utilisateur de démonstration</div><div class="item">Plateformes visées : Android, iPhone et ordinateur</div><div class="item">Langue : Français</div><button class="secondary full" onclick="resetDemo()">Réinitialiser les données de test</button></div>
+  <div class="card">
+   <div class="row"><strong>Mon compte Money Gasgas</strong><span class="pill" style="background:#f1eff9;color:#5140a8;border-color:#e4e0f2">Firebase</span></div>
+   <div id="signedOutBox">
+    <p class="muted">Crée un compte ou connecte-toi avec ton adresse e-mail.</p>
+    <label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="exemple@email.com">
+    <label for="authPassword">Mot de passe (6 caractères minimum)</label><input id="authPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Ton mot de passe">
+    <button class="full" id="signupBtn" type="button">Créer un compte</button>
+    <button class="secondary full" id="loginBtn" type="button">Se connecter</button>
+    <p id="authMessage" class="muted" role="status" aria-live="polite"></p>
+   </div>
+   <div id="signedInBox" hidden>
+    <p class="muted">Tu es connecté avec :</p><div class="item" id="accountEmail"></div>
+    <button class="full" id="logoutBtn" type="button">Se déconnecter</button>
+   </div>
+   <div class="item">Plateformes visées : Android, iPhone et ordinateur</div><div class="item">Langue : Français</div>
+   <button class="secondary full" onclick="resetDemo()">Réinitialiser les données de test</button>
+  </div>
   <div class="notice">Avant tout lancement réel : conditions d'utilisation, politique de confidentialité, vérification des missions, prévention des faux comptes, budget de paiement et accords des opérateurs seront nécessaires.</div>
  </section>
  <footer>Money Gasgas · Prototype local V1 · Pas de paiement réel</footer>
@@ -86,7 +102,25 @@ footer{text-align:center;color:#918da1;font-size:11px;padding:22px 5px}
  <button data-tab="profile" onclick="tab('profile',this)"><b>☻</b>Compte</button>
 </div></nav>
 <div class="toast" id="toast"></div>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB9umd6o4z-oYN0FZQQAPWRXQeFrtb9rz",
+  authDomain: "money-gasgas.firebaseapp.com",
+  projectId: "money-gasgas",
+  storageBucket: "money-gasgas.firebasestorage.app",
+  messagingSenderId: "1046089290159",
+  appId: "1:1046089290159:web:b832438ea34384d7e39f5a",
+  measurementId: "G-8VS24HQC65"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const KEY='moneyGasgasDemoV1';
 let state=JSON.parse(localStorage.getItem(KEY)||'{"points":0,"history":[]}');
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
@@ -96,6 +130,49 @@ function complete(id,amount){if(state.history.some(x=>x.id===id)){toast('Cette m
 function requestWithdrawal(){let p=document.getElementById('phone').value.trim(),a=Number(document.getElementById('withdrawAmount').value),m=document.getElementById('method').value;if(!p||!a||a<=0){toast('Remplis les champs de test.');return}state.history.push({id:'wd'+Date.now(),label:'Demande simulée · '+m+' · '+a.toLocaleString('fr-FR')+' Ar',amount:0,date:new Date().toLocaleString('fr-FR')});save();toast('Simulation enregistrée sur cet appareil uniquement. Aucun paiement envoyé.')}
 function tab(id,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');window.scrollTo(0,0)}
 function resetDemo(){if(confirm('Effacer les points et l’historique de démonstration ?')){state={points:0,history:[]};save();toast('Données de test réinitialisées.')}}
+window.complete=complete; window.requestWithdrawal=requestWithdrawal; window.tab=tab; window.resetDemo=resetDemo;
+
+const emailInput=document.getElementById('authEmail');
+const passwordInput=document.getElementById('authPassword');
+const authMessage=document.getElementById('authMessage');
+const signedOutBox=document.getElementById('signedOutBox');
+const signedInBox=document.getElementById('signedInBox');
+function showAuthMessage(message){authMessage.textContent=message;}
+function friendlyError(error){
+  const code=error?.code||'';
+  const messages={
+    'auth/email-already-in-use':'Cette adresse e-mail possède déjà un compte. Connecte-toi.',
+    'auth/invalid-email':'Adresse e-mail invalide.',
+    'auth/weak-password':'Mot de passe trop faible : utilise au moins 6 caractères.',
+    'auth/invalid-credential':'E-mail ou mot de passe incorrect.',
+    'auth/user-disabled':'Ce compte a été désactivé.',
+    'auth/too-many-requests':'Trop de tentatives. Réessaie plus tard.',
+    'auth/network-request-failed':'Problème de connexion Internet. Réessaie.'
+  };
+  return messages[code] || 'Une erreur est survenue. Vérifie les paramètres Firebase et réessaie.';
+}
+document.getElementById('signupBtn').addEventListener('click',async()=>{
+  const email=emailInput.value.trim(), password=passwordInput.value;
+  if(!email || password.length<6){showAuthMessage('Entre un e-mail valide et un mot de passe de 6 caractères minimum.');return;}
+  showAuthMessage('Création du compte en cours…');
+  try{await createUserWithEmailAndPassword(auth,email,password);showAuthMessage('Compte créé avec succès !');passwordInput.value='';}
+  catch(error){showAuthMessage(friendlyError(error));}
+});
+document.getElementById('loginBtn').addEventListener('click',async()=>{
+  const email=emailInput.value.trim(), password=passwordInput.value;
+  if(!email || !password){showAuthMessage('Entre ton adresse e-mail et ton mot de passe.');return;}
+  showAuthMessage('Connexion en cours…');
+  try{await signInWithEmailAndPassword(auth,email,password);showAuthMessage('Connexion réussie !');passwordInput.value='';}
+  catch(error){showAuthMessage(friendlyError(error));}
+});
+document.getElementById('logoutBtn').addEventListener('click',async()=>{
+  try{await signOut(auth);showAuthMessage('Tu es déconnecté.');}
+  catch(error){showAuthMessage(friendlyError(error));}
+});
+onAuthStateChanged(auth,user=>{
+  if(user){signedOutBox.hidden=true;signedInBox.hidden=false;document.getElementById('accountEmail').textContent=user.email||'Adresse e-mail non disponible';}
+  else{signedOutBox.hidden=false;signedInBox.hidden=true;document.getElementById('accountEmail').textContent='';}
+});
 render();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script>
