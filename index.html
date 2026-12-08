@@ -149,7 +149,7 @@ function friendlyError(error){
     'auth/too-many-requests':'Trop de tentatives. Réessaie plus tard.',
     'auth/network-request-failed':'Problème de connexion Internet. Réessaie.'
   };
-  return messages[code] || 'Une erreur est survenue. Vérifie les paramètres Firebase et réessaie.';
+  return code ? code + ' — ' + (messages[code] || 'Vérifie les paramètres Firebase.') : 'Erreur Firebase inconnue.';
 }
 document.getElementById('signupBtn').addEventListener('click',async()=>{
   const email=emailInput.value.trim(), password=passwordInput.value;
