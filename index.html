@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17152d">
+<meta name="description" content="Money Gasgas — missions et récompenses">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Money Gasgas</title>
+<style>
+:root{--bg:#f4f3f9;--ink:#201d35;--muted:#77738c;--purple:#5140a8;--gold:#f2bd45;--card:#fff;--line:#eceaf3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#17152d,#34266f);color:white;padding:24px 18px 28px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:850;letter-spacing:.3px;font-size:21px}.brand span{color:var(--gold)}
+.pill{font-size:11px;border:1px solid #ffffff55;border-radius:20px;padding:6px 10px;color:#eee}
+h1{font-size:25px;margin:22px 0 5px}.sub{color:#d5d1ea;font-size:13px}
+.balance{margin-top:18px;background:#ffffff14;border:1px solid #ffffff24;border-radius:18px;padding:16px}
+.balance small{color:#d8d4ec}.amount{font-size:32px;font-weight:850;margin:4px 0}.amount em{font-style:normal;color:var(--gold);font-size:15px}
+.wrap{max-width:760px;margin:auto;padding:0 15px 100px}.notice{background:#fff8e6;border:1px solid #f3dfaa;color:#74571b;padding:12px 13px;border-radius:13px;font-size:12px;line-height:1.5;margin:16px 0}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 11px}.section-title h2{font-size:17px;margin:0}.section-title small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 4px 16px #21164d08}
+.task-icon{font-size:25px}.card h3{font-size:14px;margin:8px 0 4px}.card p{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.4}
+.reward{font-weight:800;color:var(--purple);font-size:13px}
+button{border:0;background:var(--purple);color:white;font-weight:700;padding:10px 13px;border-radius:11px;cursor:pointer;font-size:13px}
+button.secondary{background:#efedf8;color:var(--purple)}button:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%;margin-top:10px}.panel{display:none}.panel.active{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.item{padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}.item:last-child{border:0}
+.muted{color:var(--muted);font-size:12px}.green{color:#18865a;font-weight:700}
+input,select{width:100%;padding:12px;border:1px solid #dedbe9;border-radius:11px;font:inherit;margin:6px 0 12px;background:white}
+label{font-size:12px;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:4}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:#77738c;border-radius:12px;padding:8px 3px;font-size:11px}nav button.active{color:var(--purple);background:#f0eef9}
+nav b{display:block;font-size:19px;margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#201d35;color:white;padding:11px 15px;border-radius:12px;font-size:13px;display:none;z-index:8;max-width:90%;text-align:center}
+footer{text-align:center;color:#918da1;font-size:11px;padding:22px 5px}
+@media(min-width:620px){header{padding-left:max(24px,calc((100% - 720px)/2));padding-right:max(24px,calc((100% - 720px)/2))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">MONEY <span>GASGAS</span></div><div class="pill">VERSION TEST · V1</div></div>
+ <h1>Bonjour 👋</h1><div class="sub">Fais des missions. Cumule des points.</div>
+ <div class="balance"><small>Ton solde de démonstration</small><div class="amount"><span id="points">0</span> <em>POINTS</em></div><small>Les points n'ont pas encore de valeur monétaire réelle.</small></div>
+</header>
+<main class="wrap">
+ <div class="notice"><strong>Mode démonstration :</strong> cette première version ne verse pas d'argent. Les missions et points servent à tester l'application. Aucun dépôt ni paiement n'est demandé.</div>
+ <section id="home" class="panel active">
+  <div class="section-title"><h2>Missions disponibles</h2><small>Essaye les missions</small></div>
+  <div class="grid">
+   <article class="card"><div class="task-icon">🧠</div><h3>Question du jour</h3><p>Réponds à une question simple.</p><div class="row"><span class="reward">+20 points</span><button onclick="complete('quiz',20)">Essayer</button></div></article>
+   <article class="card"><div class="task-icon">📚</div><h3>Mini-défi culture</h3><p>Teste tes connaissances.</p><div class="row"><span class="reward">+15 points</span><button onclick="complete('culture',15)">Essayer</button></div></article>
+   <article class="card"><div class="task-icon">⭐</div><h3>Découverte</h3><p>Explore les fonctionnalités.</p><div class="row"><span class="reward">+10 points</span><button onclick="complete('decouverte',10)">Essayer</button></div></article>
+  </div>
+  <div class="section-title"><h2>Comment ça marche ?</h2></div>
+  <div class="card"><div class="item">1. Choisis une mission de test.</div><div class="item">2. Les points de démonstration s'ajoutent au solde.</div><div class="item">3. Consulte ton portefeuille et ton historique.</div></div>
+ </section>
+ <section id="wallet" class="panel">
+  <div class="section-title"><h2>Mon portefeuille</h2><small>Mode test</small></div>
+  <div class="card"><div class="muted">Solde de points</div><div class="amount" style="color:var(--purple)"><span id="walletPoints">0</span> <em>PTS</em></div><p class="muted">Aucune conversion en ariary n'est activée dans cette version.</p></div>
+  <div class="section-title"><h2>Demande de retrait</h2></div>
+  <div class="card">
+   <label for="method">Moyen de paiement envisagé</label>
+   <select id="method"><option>MVola</option><option>Orange Money</option></select>
+   <label for="phone">Numéro de téléphone (exemple seulement)</label>
+   <input id="phone" inputmode="tel" placeholder="Ex. 034 XX XXX XX">
+   <label for="withdrawAmount">Montant souhaité (Ar)</label>
+   <input id="withdrawAmount" type="number" min="0" placeholder="Ex. 5000">
+   <button class="full" onclick="requestWithdrawal()">Tester la demande</button>
+   <p class="muted">Le formulaire est une simulation. Il n'envoie aucune demande et ne déclenche aucun transfert d'argent.</p>
+  </div>
+  <div class="section-title"><h2>Historique</h2></div><div class="card" id="history"><p class="muted">Aucune activité pour le moment.</p></div>
+ </section>
+ <section id="profile" class="panel">
+  <div class="section-title"><h2>Mon compte</h2></div>
+  <div class="card"><div class="row"><strong>Money Gasgas</strong><span class="pill" style="background:#f1eff9;color:#5140a8;border-color:#e4e0f2">V1 test</span></div><div class="item">Compte : utilisateur de démonstration</div><div class="item">Plateformes visées : Android, iPhone et ordinateur</div><div class="item">Langue : Français</div><button class="secondary full" onclick="resetDemo()">Réinitialiser les données de test</button></div>
+  <div class="notice">Avant tout lancement réel : conditions d'utilisation, politique de confidentialité, vérification des missions, prévention des faux comptes, budget de paiement et accords des opérateurs seront nécessaires.</div>
+ </section>
+ <footer>Money Gasgas · Prototype local V1 · Pas de paiement réel</footer>
+</main>
+<nav><div class="navinner">
+ <button class="active" data-tab="home" onclick="tab('home',this)"><b>⌂</b>Accueil</button>
+ <button data-tab="wallet" onclick="tab('wallet',this)"><b>◉</b>Portefeuille</button>
+ <button data-tab="profile" onclick="tab('profile',this)"><b>☻</b>Compte</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='moneyGasgasDemoV1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"points":0,"history":[]}');
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function render(){document.getElementById('points').textContent=state.points;document.getElementById('walletPoints').textContent=state.points;let h=document.getElementById('history');h.innerHTML=state.history.length?state.history.slice().reverse().map(x=>`<div class="item row"><span>${x.label}<br><small class="muted">${x.date}</small></span><strong class="${x.amount>0?'green':''}">${x.amount>0?'+':''}${x.amount} pts</strong></div>`).join(''):'<p class="muted">Aucune activité pour le moment.</p>'}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
+function complete(id,amount){if(state.history.some(x=>x.id===id)){toast('Cette mission de démonstration a déjà été testée.');return}state.points+=amount;state.history.push({id,label:'Mission : '+id,amount,date:new Date().toLocaleString('fr-FR')});save();toast('Mission testée : +'+amount+' points virtuels !')}
+function requestWithdrawal(){let p=document.getElementById('phone').value.trim(),a=Number(document.getElementById('withdrawAmount').value),m=document.getElementById('method').value;if(!p||!a||a<=0){toast('Remplis les champs de test.');return}state.history.push({id:'wd'+Date.now(),label:'Demande simulée · '+m+' · '+a.toLocaleString('fr-FR')+' Ar',amount:0,date:new Date().toLocaleString('fr-FR')});save();toast('Simulation enregistrée sur cet appareil uniquement. Aucun paiement envoyé.')}
+function tab(id,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');window.scrollTo(0,0)}
+function resetDemo(){if(confirm('Effacer les points et l’historique de démonstration ?')){state={points:0,history:[]};save();toast('Données de test réinitialisées.')}}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+</script>
+</body></html>
